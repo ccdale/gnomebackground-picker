@@ -1,0 +1,22 @@
+[project]
+name = "gnomebackground-picker"
+version = "0.1.0"
+description = "Choose pictures for a GNOME wallpaper slideshow"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "GPL-3.0-or-later"
+dependencies = [
+    "pygobject>=3.50",
+]
+
+[project.scripts]
+gnomebackground-picker = "gnomebackground_picker:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
