@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Background Picture Picker
+Comment=Choose pictures for a GNOME wallpaper slideshow
+Exec=@EXEC@
+Icon=image-x-generic
+Terminal=false
+StartupNotify=true
+Categories=GTK;Graphics;
+Keywords=wallpaper;background;slideshow;pictures;

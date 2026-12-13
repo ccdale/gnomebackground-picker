@@ -22,6 +22,18 @@ uv sync --locked
 uv run gnomebackground-picker
 ```
 
+To add the app to GNOME's application picker, install the desktop entry:
+
+```sh
+uv run --locked python scripts/install_desktop.py
+```
+
+The entry uses this checkout and its uv environment. Run the command again
+if you move the checkout or change the location of `uv`. To remove the
+launcher, delete
+`~/.local/share/applications/io.github.ccdale.GnomebackgroundPicker.desktop`
+(or the equivalent under `$XDG_DATA_HOME`, if set).
+
 Choose a source directory to view its pictures; subdirectories are not included.
 Use Ctrl or Shift to select multiple pictures, or **Select all**. Choose an
 existing destination directory, then **Copy selected** or **Move selected**.
