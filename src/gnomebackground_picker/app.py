@@ -24,7 +24,9 @@ class PickerWindow(Gtk.ApplicationWindow):
         self.source = Path.home() / "Pictures"
         self.destination = Path.home() / "Pictures/gnomebackground"
         self.generation = 0
-        self.executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="thumbnail")
+        self.executor = ThreadPoolExecutor(
+            max_workers=4, thread_name_prefix="thumbnail"
+        )
         self.busy = False
         self.transfer: Transfer | None = None
         self.chooser: Gtk.FileChooserNative | None = None
@@ -39,16 +41,24 @@ class PickerWindow(Gtk.ApplicationWindow):
 
         self.source_button = Gtk.Button(label="Choose source…")
         self.destination_button = Gtk.Button(label="Choose destination…")
-        self.source_label = Gtk.Label(xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.MIDDLE)
-        self.destination_label = Gtk.Label(xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.MIDDLE)
-        for button, label in ((self.source_button, self.source_label),
-                              (self.destination_button, self.destination_label)):
+        self.source_label = Gtk.Label(
+            xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.MIDDLE
+        )
+        self.destination_label = Gtk.Label(
+            xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.MIDDLE
+        )
+        for button, label in (
+            (self.source_button, self.source_label),
+            (self.destination_button, self.destination_label),
+        ):
             row = Gtk.Box(spacing=8)
             row.append(button)
             row.append(label)
             box.append(row)
         self.source_button.connect("clicked", lambda _: self._choose_directory(True))
-        self.destination_button.connect("clicked", lambda _: self._choose_directory(False))
+        self.destination_button.connect(
+            "clicked", lambda _: self._choose_directory(False)
+        )
 
         self.flow = Gtk.FlowBox(
             selection_mode=Gtk.SelectionMode.MULTIPLE,
@@ -100,8 +110,12 @@ class PickerWindow(Gtk.ApplicationWindow):
 
     def _message(self, title: str, detail: str) -> None:
         dialog = Gtk.MessageDialog(
-            transient_for=self, modal=True, message_type=Gtk.MessageType.INFO,
-            buttons=Gtk.ButtonsType.CLOSE, text=title, secondary_text=detail,
+            transient_for=self,
+            modal=True,
+            message_type=Gtk.MessageType.INFO,
+            buttons=Gtk.ButtonsType.CLOSE,
+            text=title,
+            secondary_text=detail,
         )
         dialog.connect("response", lambda widget, _: widget.destroy())
         dialog.present()
@@ -139,7 +153,9 @@ class PickerWindow(Gtk.ApplicationWindow):
         self.generation += 1
         generation = self.generation
         self.executor.shutdown(wait=False, cancel_futures=True)
-        self.executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="thumbnail")
+        self.executor = ThreadPoolExecutor(
+            max_workers=4, thread_name_prefix="thumbnail"
+        )
         while child := self.flow.get_first_child():
             self.flow.remove(child)
         try:
@@ -166,17 +182,22 @@ class PickerWindow(Gtk.ApplicationWindow):
             self.flow.append(child)
             future = self.executor.submit(self._thumbnail, path)
             future.add_done_callback(
-                lambda result, widget=image, name=path, version=generation:
+                lambda result, widget=image, name=path, version=generation: (
                     GLib.idle_add(self._thumbnail_ready, result, widget, name, version)
+                )
             )
-        self.status.set_text(f"{len(paths)} image(s). Use Ctrl or Shift to select multiple pictures.")
+        self.status.set_text(
+            f"{len(paths)} image(s). Use Ctrl or Shift to select multiple pictures."
+        )
         self._update_buttons()
 
     @staticmethod
     def _thumbnail(path: Path) -> GdkPixbuf.Pixbuf:
         return GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 144, 120, True)
 
-    def _thumbnail_ready(self, future, image: Gtk.Image, path: Path, generation: int) -> None:
+    def _thumbnail_ready(
+        self, future, image: Gtk.Image, path: Path, generation: int
+    ) -> None:
         if generation != self.generation or future.cancelled():
             return
         try:
@@ -192,17 +213,26 @@ class PickerWindow(Gtk.ApplicationWindow):
         if not sources:
             return
         if not self.destination.is_dir():
-            self._message("Destination unavailable", f"Choose an existing directory: {self.destination}")
+            self._message(
+                "Destination unavailable",
+                f"Choose an existing directory: {self.destination}",
+            )
             return
         self.busy = True
         self._update_buttons()
-        self.status.set_text(f"{'Moving' if move else 'Copying'} {len(sources)} image(s)…")
-        self.transfer = Transfer(sources, self.destination, move, self._conflict, self._finished)
+        self.status.set_text(
+            f"{'Moving' if move else 'Copying'} {len(sources)} image(s)…"
+        )
+        self.transfer = Transfer(
+            sources, self.destination, move, self._conflict, self._finished
+        )
         self.transfer.start()
 
     def _conflict(self, source: Path, target: Path, decide) -> None:
         dialog = Gtk.MessageDialog(
-            transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+            transient_for=self,
+            modal=True,
+            message_type=Gtk.MessageType.QUESTION,
             text="A picture with this name already exists",
             secondary_text=f"{target}\n\nReplace it with {source.name}?",
         )
@@ -213,7 +243,11 @@ class PickerWindow(Gtk.ApplicationWindow):
 
         def response(widget: Gtk.MessageDialog, answer: int) -> None:
             widget.destroy()
-            decide({Gtk.ResponseType.YES: "replace", Gtk.ResponseType.NO: "skip"}.get(answer, "cancel"))
+            decide(
+                {Gtk.ResponseType.YES: "replace", Gtk.ResponseType.NO: "skip"}.get(
+                    answer, "cancel"
+                )
+            )
 
         dialog.connect("response", response)
         dialog.present()
@@ -228,11 +262,16 @@ class PickerWindow(Gtk.ApplicationWindow):
             f"failed: {len(result.errors)}.{cancelled}"
         )
         if result.errors:
-            self._message("Some pictures could not be transferred", "\n".join(result.errors))
+            self._message(
+                "Some pictures could not be transferred", "\n".join(result.errors)
+            )
 
     def _close(self, _window: Gtk.Window) -> bool:
         if self.busy:
-            self._message("Transfer in progress", "Wait for the transfer to finish before closing.")
+            self._message(
+                "Transfer in progress",
+                "Wait for the transfer to finish before closing.",
+            )
             return True
         self.generation += 1
         self.executor.shutdown(wait=False, cancel_futures=True)

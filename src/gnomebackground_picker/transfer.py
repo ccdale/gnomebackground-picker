@@ -44,7 +44,9 @@ class Transfer:
         target = self.destination / source.name
         try:
             if os.path.samefile(source, target):
-                self.result.errors.append(f"{source.name}: source and destination are the same file")
+                self.result.errors.append(
+                    f"{source.name}: source and destination are the same file"
+                )
                 GLib.idle_add(self._next)
                 return
         except FileNotFoundError:
@@ -68,7 +70,9 @@ class Transfer:
             lambda obj, result: self._completed(obj, result, source, target),
         )
 
-    def _completed(self, file: Gio.File, result: Gio.AsyncResult, source: Path, target: Path) -> None:
+    def _completed(
+        self, file: Gio.File, result: Gio.AsyncResult, source: Path, target: Path
+    ) -> None:
         try:
             if self.move:
                 file.move_finish(result)
@@ -76,7 +80,9 @@ class Transfer:
                 file.copy_finish(result)
         except GLib.Error as error:
             if error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.EXISTS):
-                self.conflict(source, target, lambda choice: self._decide(choice, source, target))
+                self.conflict(
+                    source, target, lambda choice: self._decide(choice, source, target)
+                )
                 return
             self.result.errors.append(f"{source.name}: {error.message}")
         else:

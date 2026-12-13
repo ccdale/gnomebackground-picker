@@ -10,7 +10,9 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_window_loads_thumbnail_and_copies_selection(tmp_path: Path, monkeypatch) -> None:
+def test_window_loads_thumbnail_and_copies_selection(
+    tmp_path: Path, monkeypatch
+) -> None:
     monkeypatch.setenv("HOME", str(tmp_path))
     from gi.repository import Gio, GLib
     from gnomebackground_picker.app import GdkPixbuf, PickerApplication, PickerWindow

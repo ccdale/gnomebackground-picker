@@ -8,8 +8,11 @@ EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tif", ".tiff", ".webp"}
 def pictures_in(directory: Path) -> list[Path]:
     with os.scandir(directory) as entries:
         return sorted(
-            (Path(entry.path) for entry in entries
-             if Path(entry.name).suffix.lower() in EXTENSIONS and entry.is_file()),
+            (
+                Path(entry.path)
+                for entry in entries
+                if Path(entry.name).suffix.lower() in EXTENSIONS and entry.is_file()
+            ),
             key=lambda path: path.name.casefold(),
         )
 

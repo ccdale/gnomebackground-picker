@@ -7,7 +7,9 @@ from gi.repository import GLib
 from gnomebackground_picker.transfer import Result, Transfer
 
 
-def transfer(sources: list[Path], destination: Path, move: bool, choice: str = "skip") -> Result:
+def transfer(
+    sources: list[Path], destination: Path, move: bool, choice: str = "skip"
+) -> Result:
     loop = GLib.MainLoop()
     results = []
     timer = GLib.timeout_add_seconds(10, lambda: loop.quit())
@@ -17,7 +19,9 @@ def transfer(sources: list[Path], destination: Path, move: bool, choice: str = "
         loop.quit()
 
     operation = Transfer(
-        sources, destination, move,
+        sources,
+        destination,
+        move,
         lambda source, target, respond: respond(choice),
         finished,
     )
@@ -50,7 +54,9 @@ def test_conflict_requires_decision(tmp_path: Path, choice: str, move: bool) -> 
     dest.mkdir()
     (dest / source.name).write_bytes(b"old")
     result = transfer([source], dest, move, choice)
-    assert (dest / source.name).read_bytes() == (b"new" if choice == "replace" else b"old")
+    assert (dest / source.name).read_bytes() == (
+        b"new" if choice == "replace" else b"old"
+    )
     assert source.exists() is not (choice == "replace" and move)
     assert result.completed == (choice == "replace")
     assert result.skipped == (choice == "skip")
